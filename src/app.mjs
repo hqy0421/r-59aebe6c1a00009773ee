@@ -6,6 +6,7 @@ import { compareBeats, reviewCsv, summarize } from "./review/results.mjs";
 import { drawTrace } from "./review/plot.mjs";
 import { captureReview, catalogSelection, initialReference, readJournal, saveReview } from "./session/practice.mjs";
 import { openStudio } from "./workspace/studio.mjs";
+import { openCueBench } from "./workspace/cueroom.mjs";
 
 const $ = id => document.getElementById(id);
 const player = new Transport();
@@ -248,6 +249,16 @@ try {
 }
 renderReview();
 renderJournal();
+const cueBench = openCueBench({
+  player,
+  referenceOf: () => state.saved?.reference ?? state.reference,
+  selectionOf: () => activeSelection()
+});
+// Debug/test hook used by the headless browser check.
+window.__cueBench = cueBench;
+// Keep the cue drill in sync when the phrase/take selection changes.
+$("phrase").addEventListener("change", () => cueBench.rebuild());
+$("take").addEventListener("change", () => cueBench.rebuild());
 openStudio(() => ({
   title: view.phrase.name + " " + view.take.name,
   reference: view.reference,

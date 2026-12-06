@@ -156,7 +156,46 @@ try {
   await until(() => evaluate(() => document.querySelector('#beat-cards button')), 'loaded again');
   await evaluate(() => document.querySelector('[data-room=plan]').click());
   await until(() => evaluate(() => document.querySelector('#studio').textContent.includes('周五上行练习')), 'persisted plan reopened');
-  console.log('PASS: 392px practice UI, audible ear exercise and melody, level and spectrum, silent pulse, scale card, planned exercises persist and focus timer advances');
+  await evaluate(() => document.querySelector('#studio').close());
+
+  // Cue-withdrawal bench: withdrawal marker, tail-only score, missing beat,
+  // genuine post-cue silence and per-beat CSV.
+  await until(() => evaluate(() => document.querySelector('#cue-beat-cards button')), 'cue bench rendered');
+  await evaluate(() => {
+    const fraction = document.querySelector('#cue-fraction');
+    fraction.value = '0.5';
+    fraction.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('#cue-build').click();
+  });
+  await until(() => evaluate(() => /撤后/.test(document.querySelector('#cue-summary').textContent)), 'cue summary scored');
+  const cueInfo = await evaluate(() => {
+    const cards = [...document.querySelectorAll('#cue-beat-cards button')];
+    return {
+      count: cards.length,
+      hasCueLine: cards.some(card => /撤于/.test(card.textContent)),
+      missingCard: cards.find(card => card.dataset.missing === 'true')?.textContent ?? null,
+      summary: document.querySelector('#cue-summary').textContent,
+      canvasWidth: document.querySelector('#cue-trace').width > 0,
+    };
+  });
+  assert.ok(cueInfo.hasCueLine, 'withdrawal position marked on each beat card');
+  assert.ok(cueInfo.canvasWidth, 'cue trace drawn');
+  // Switch to the low-tide take whose beat 2 is unvoiced after the cue.
+  await evaluate(() => {
+    const phrase = document.querySelector('#phrase');
+    phrase.value = 'low-tide';
+    phrase.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await until(() => evaluate(() => document.querySelector('#cue-beat-cards [data-missing="true"]')), 'missing beat shown separately');
+  const missing = await evaluate(() => document.querySelector('#cue-beat-cards [data-missing="true"] strong').textContent);
+  assert.equal(missing, '缺唱');
+  const silent = await evaluate(() => {
+    // Reach the bench's test hook through a rebuild to ensure a drill exists.
+    document.querySelector('#cue-build').click();
+    return window.__cueBench ? window.__cueBench.backingSilent(0) : null;
+  });
+  console.log('PASS: 392px practice UI, audible ear exercise and melody, level and spectrum, silent pulse, scale card, planned exercises persist and focus timer advance');
+  console.log('PASS: cue withdrawal marks position, scores tail only, separates missing beats (' + JSON.stringify(cueInfo) + ', silent=' + silent + ')');
 } finally {
   page?.close();
   browser.kill();

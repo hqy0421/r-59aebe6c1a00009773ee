@@ -1,4 +1,4 @@
-export function drawTrace(canvas, beats, track, focus, playTime) {
+export function drawTrace(canvas, beats, track, focus, playTime, cues = null) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (width < 80 || height < 64 || !beats.length) return;
@@ -62,6 +62,21 @@ export function drawTrace(canvas, beats, track, focus, playTime) {
       ctx.fillRect(at - 1, level - 1, 2, 2);
     }
     previous = frame;
+  }
+  // Cue-withdrawal markers: a dashed line at each cue point and a light band
+  // over the still-cued section, so the withdrawal position is visible while
+  // the cued evidence remains on the same trace.
+  if (cues) {
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    for (const beat of beats) {
+      const cue = cues[beat.index];
+      if (cue === null || cue === undefined) continue;
+      ctx.fillStyle = "#5d7d9218";
+      ctx.fillRect(x(beat.start), top, x(cue) - x(beat.start), bottom - top);
+      line(x(cue), top, x(cue), bottom, "#3f6380");
+    }
+    ctx.restore();
   }
   if (playTime !== null) line(x(playTime), top, x(playTime), bottom, "#9e4028");
 }

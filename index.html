@@ -77,6 +77,59 @@
       <h2 id="journal-title">本机复听记录</h2>
       <ul id="journal"></ul>
     </section>
+    <section class="cue-bench" aria-labelledby="cue-title">
+      <header class="review-heading">
+        <div>
+          <p>撤提示长音练习</p>
+          <h2 id="cue-title">尾音保持测量</h2>
+          <p id="cue-summary"></p>
+        </div>
+      </header>
+      <div class="cue-setup">
+        <label>撤提示位置（每拍已唱比例）
+          <select id="cue-fraction">
+            <option value="0.25">25% 处撤</option>
+            <option value="0.5" selected>50% 处撤</option>
+            <option value="0.75">75% 处撤</option>
+          </select>
+        </label>
+        <label>撤后尾音漂移
+          <select id="cue-drift">
+            <option value="0" selected>保持音高</option>
+            <option value="35">向上飘 +35 ¢</option>
+            <option value="-40">向下飘 −40 ¢</option>
+          </select>
+        </label>
+        <label class="cue-check"><input type="checkbox" id="cue-clicks" checked> 保留节拍咔声（目标音仍静音）</label>
+        <div class="actions">
+          <button type="button" id="cue-build" class="primary">生成撤提示练习</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="cue-play-mix" type="button">复听整段（含提示）</button>
+        <button id="cue-play-tail" type="button">只听学生声</button>
+        <button id="cue-play-beat" type="button">复听选中拍</button>
+        <button id="cue-play-cued" type="button">回听选中拍前段证据</button>
+        <button id="cue-stop" type="button">停止</button>
+        <output id="cue-position"></output>
+      </div>
+      <figure>
+        <div id="cue-plot-label">撤提示后音分误差 <span>· 虚线为撤提示位置，蓝带为仍有提示的前段 · 成绩只取虚线之后</span></div>
+        <canvas id="cue-trace" role="img" aria-label="按拍绘制撤提示后的音分误差与撤提示位置"></canvas>
+        <figcaption>横轴为秒数。撤点之后的学生声才计入成绩；缺唱单独标注，前段证据仍可回听。</figcaption>
+      </figure>
+      <div id="cue-beat-cards" class="beats" aria-label="撤提示逐拍结果"></div>
+      <p id="cue-selected" class="focus"></p>
+      <div class="actions">
+        <button id="cue-save" type="button">保存撤提示复听点</button>
+        <button id="cue-download" type="button">下载撤提示逐拍 CSV</button>
+        <button id="cue-back" type="button" hidden>回到撤提示练习</button>
+      </div>
+      <div class="journal">
+        <h2>本机撤提示记录</h2>
+        <ul id="cue-journal"></ul>
+      </div>
+    </section>
   </main>
   <dialog id="studio" class="studio"></dialog>
 </body>
